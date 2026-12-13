@@ -46,12 +46,12 @@ def main():
     target_mccmnc = sys.argv[1].strip()
     target_mbn_id = sys.argv[2].strip()
 
-    print("[1/5] Waiting for device and enabling adb root...")
+    print("[1/6] Waiting for device and enabling adb root...")
     run_adb(["wait-for-device"])
     run_adb(["root"])
     run_adb(["wait-for-device"])
 
-    print(f"[2/5] Preparing apply_volte.sh for MCCMNC={target_mccmnc} MBN_ID={target_mbn_id}...")
+    print(f"[2/6] Preparing apply_volte.sh for MCCMNC={target_mccmnc} MBN_ID={target_mbn_id}...")
     template = (BASE_DIR / "scripts" / "apply_volte.sh").read_text(encoding="utf-8")
     rendered = (
         template.replace("__TARGET_MCCMNC__", target_mccmnc)
@@ -64,7 +64,7 @@ def main():
         tmp_apply = Path(tf.name)
 
     try:
-        print(f"[3/5] Installing files to {DEVICE_DIR}/...")
+        print(f"[3/6] Installing files to {DEVICE_DIR}/...")
         adb_shell(f"mkdir -p {DEVICE_DIR} && chmod 0700 {DEVICE_DIR}")
         run_adb(["push", str(BASE_DIR / "prebuilt" / "mbnswitch.jar"), f"{DEVICE_DIR}/mbnswitch.jar"])
         run_adb(["push", str(BASE_DIR / "prebuilt" / "carrieroverride.jar"), f"{DEVICE_DIR}/carrieroverride.jar"])
@@ -76,7 +76,7 @@ def main():
     finally:
         tmp_apply.unlink(missing_ok=True)
 
-    print("[4/5] Installing init service & addon.d OTA preservation...")
+    print("[4/6] Installing init service & addon.d OTA preservation...")
     adb_shell("mount -o rw,remount /")
     run_adb(["push", str(BASE_DIR / "scripts" / "pixel4a_volte.rc"), "/system/etc/init/pixel4a_volte.rc"])
     run_adb(["push", str(BASE_DIR / "scripts" / "90-pixel4a-volte.sh"), "/system/addon.d/90-pixel4a-volte.sh"])
@@ -87,10 +87,14 @@ def main():
         "sync && mount -o ro,remount /"
     )
 
-    print("[5/5] Applying VoLTE config now...")
+    print("[5/6] Applying VoLTE config now...")
     adb_shell(f"/system/bin/sh {DEVICE_DIR}/apply_volte.sh")
     print("--- boot.log ---")
     adb_shell(f"cat {DEVICE_DIR}/boot.log")
+
+    print("[6/6] Toggling airplane mode to refresh modem IMS registration...")
+    adb_shell("cmd connectivity airplane-mode enable && sleep 2 && cmd connectivity airplane-mode disable")
+    print("Done! VoLTE/IMS should register within a few seconds.")
 
 
 if __name__ == "__main__":
