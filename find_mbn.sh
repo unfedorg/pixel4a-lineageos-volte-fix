@@ -1,14 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Test candidate Qualcomm MBNs on a connected Pixel 4a to find one that enables VoLTE/IMS.
-# Usage: ./find_mbn.sh [FILTER_REGEX]
-# Examples:
-#   ./find_mbn.sh "SEA|APAC"
-#   ./find_mbn.sh "EU/DT|EU/Vodafone"
-#   ./find_mbn.sh "Commercial"
+# Test all Qualcomm MBNs on a connected Pixel 4a to find which ones enable VoLTE/IMS.
+# Usage: ./find_mbn.sh
 
-FILTER="${1:-.*}"
 DIR="$(cd "$(dirname "$0")" && pwd)"
 MBN_BASE="/vendor/rfs/msm/mpss/readonly/vendor/mbn"
 MBN_LIST="$MBN_BASE/mcfg_sw/mbn_sw.txt"
@@ -33,15 +28,16 @@ SUB_ID=$(adb shell "dumpsys isub | sed -n 's/.*id=\([0-9]*\) .*simSlotIndex=0.*/
 SUB_ID="${SUB_ID:-1}"
 adb shell "CLASSPATH=$TMP_DIR/carrieroverride.jar app_process $TMP_DIR CarrierOverride $SUB_ID" >/dev/null
 
-echo "[3/4] Collecting candidate MBNs matching: $FILTER"
-CANDIDATES=$(adb shell "grep -E '$FILTER' $MBN_LIST" | tr -d '\r')
+echo "[3/4] Loading MBN list from device..."
+CANDIDATES=$(adb shell "cat $MBN_LIST" | tr -d '\r')
 if [ -z "$CANDIDATES" ]; then
-    echo "No MBNs matched filter '$FILTER'."
+    echo "Failed to read $MBN_LIST from device."
     exit 1
 fi
 
 COUNT=$(echo "$CANDIDATES" | wc -l | tr -d ' ')
-echo "Found $COUNT candidate MBN(s). Testing each (approx 7s per MBN)..."
+EST_MIN=$(( (COUNT * 8 + 59) / 60 ))
+echo "Found $COUNT MBN(s). Testing all (approx ${EST_MIN} min; mobile data will reconnect briefly)..."
 echo ""
 
 BEST=()

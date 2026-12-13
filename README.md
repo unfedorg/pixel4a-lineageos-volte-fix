@@ -34,19 +34,10 @@ chmod +x install.sh uninstall.sh find_mbn.sh build.sh
 
 ### Step 1: Find a Compatible MBN for Your Carrier
 
-Connect your phone via USB and run `find_mbn.sh` to scan candidate MBNs from `/vendor/rfs/msm/mpss/readonly/vendor/mbn/mcfg_sw/mbn_sw.txt`.
-
-Start with regional candidates matching your area (for example `SEA|APAC|AUNZ`, `EU`, or `NA`), or scan all commercial/VoLTE MBNs (takes ~5–10 minutes):
+Connect your phone via USB and run `find_mbn.sh` to test all MBNs on the device (~84 MBNs, takes about 10 minutes; mobile connectivity will briefly cycle during testing):
 
 ```bash
-# Example: scan Asia-Pacific / Oceania MBNs
-./find_mbn.sh "SEA|APAC|AUNZ"
-
-# Example: scan European MBNs
-./find_mbn.sh "EU/"
-
-# Example: scan all commercial/VoLTE MBNs
-./find_mbn.sh "Commercial|VoLTE"
+./find_mbn.sh
 ```
 
 `find_mbn.sh` tests each candidate, ranks them into:

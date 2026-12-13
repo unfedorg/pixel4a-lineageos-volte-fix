@@ -7,13 +7,13 @@ set -euo pipefail
 # Find your MCCMNC:
 #   adb shell getprop gsm.sim.operator.numeric
 # Find a compatible MBN_SHA1_ID:
-#   ./find_mbn.sh "SEA|APAC"   (or "Commercial|VoLTE")
+#   ./find_mbn.sh
 
 if [ $# -lt 2 ] || [ -z "${1:-}" ] || [ -z "${2:-}" ]; then
     echo "Usage: $0 <MCCMNC> <MBN_SHA1_ID>"
     echo ""
     echo "Step 1: Find a compatible MBN for your carrier:"
-    echo "  ./find_mbn.sh \"Commercial|VoLTE\""
+    echo "  ./find_mbn.sh"
     echo ""
     echo "Step 2: Install using your SIM MCC/MNC and the MBN SHA-1 ID printed by find_mbn.sh:"
     echo "  $0 45406 edf02de85afecaddae5fe32c720ed04e29907545"
