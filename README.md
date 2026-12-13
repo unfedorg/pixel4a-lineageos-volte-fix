@@ -38,10 +38,7 @@ python3 find_mbn.py
 
 *(On Windows, use `python find_mbn.py` if `python3` is aliased to `python`.)*
 
-`find_mbn.py` tests each MBN, ranks them into:
-- **Recommended (`BEST`)**: `isVolteEnabled=true` and `isUtEnabled=true` (VoLTE + supplementary services)
-- **Working (`GOOD`)**: `isVolteEnabled=true` (VoLTE voice enabled)
-- **Partial (`PARTIAL`)**: IMS registered, but `isVolteEnabled=false` (not recommended)
+`find_mbn.py` tests each MBN and ranks working candidates by enabled IMS capabilities (`VoLTE`, `SMS` over IMS, `UT` supplementary services, `Video`, `VoWiFi`), separating out `PARTIAL` MBNs where IMS registers without voice (`isVolteEnabled=false`).
 
 At the end, it detects your current SIM's MCC/MNC and prints the exact `install.py` command for the best candidate.
 

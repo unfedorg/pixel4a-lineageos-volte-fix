@@ -60,7 +60,9 @@ def main():
         est_min = (count * 8 + 59) // 60
         print(f"Found {count} MBN(s). Testing all (approx {est_min} min; mobile data will reconnect briefly)...\n")
 
-        best, good, partial = [], [], []
+        # Store tuples of (score, rel_path, mbn_id, caps_label)
+        working = []
+        partial = []
 
         for idx, rel_path in enumerate(candidates, 1):
             sha_out = adb_shell(f"sha1sum {MBN_BASE}/{rel_path}")
@@ -78,19 +80,39 @@ def main():
             radio_log = adb_shell("logcat -d -b radio", check=False)
             reg_lines = [l for l in radio_log.splitlines() if "isimsregistered =" in l.lower()]
             volte_lines = [l for l in radio_log.splitlines() if "isvolteenabled=" in l.lower()]
+            mmtel_lines = [l for l in radio_log.splitlines() if "mmtel capabilities -" in l.lower()]
+
             last_reg = reg_lines[-1] if reg_lines else ""
             last_volte = volte_lines[-1] if volte_lines else ""
+            last_mmtel = mmtel_lines[-1] if mmtel_lines else ""
 
             tel_reg = adb_shell("dumpsys telephony.registry", check=False)
             ims_pdn = bool(re.search(r"ApnSetting\] IMS.*?state: CONNECTED", tel_reg))
 
-            if "isVolteEnabled=true" in last_volte:
-                if "isUtEnabled=true" in last_volte:
-                    print("BEST! (VoLTE + UT enabled)")
-                    best.append((rel_path, mbn_id))
-                else:
-                    print("GOOD! (VoLTE enabled, UT disabled)")
-                    good.append((rel_path, mbn_id))
+            has_volte = ("isVolteEnabled=true" in last_volte) or ("Voice: true" in last_mmtel)
+            has_ut = ("isUtEnabled=true" in last_volte) or ("UT: true" in last_mmtel)
+            has_sms = "SMS: true" in last_mmtel
+            has_video = ("isVideoCallEnabled=true" in last_volte) or ("Video: true" in last_mmtel)
+            has_vowifi = "isVowifiEnabled=true" in last_volte
+
+            if has_volte:
+                caps = ["VoLTE"]
+                score = 10
+                if has_sms:
+                    caps.append("SMS")
+                    score += 4
+                if has_ut:
+                    caps.append("UT")
+                    score += 2
+                if has_video:
+                    caps.append("Video")
+                    score += 1
+                if has_vowifi:
+                    caps.append("VoWiFi")
+                    score += 1
+                label = ", ".join(caps)
+                print(f"OK [{label}]")
+                working.append((score, rel_path, mbn_id, label))
             elif "isImsRegistered =true" in last_reg or ims_pdn:
                 print("PARTIAL (IMS registered, but isVolteEnabled=false)")
                 partial.append((rel_path, mbn_id))
@@ -100,29 +122,26 @@ def main():
         op_raw = adb_shell("getprop gsm.sim.operator.numeric", check=False)
         cur_mccmnc = op_raw.split(",")[0].strip() or "<YOUR_MCCMNC>"
 
+        working.sort(key=lambda x: -x[0])
+
         print(f"\n[4/4] Summary of results (current SIM MCC/MNC: {cur_mccmnc}):")
-        if not best and not good:
+        if not working:
             print("  No VoLTE-capable MBN found in this run.")
             if partial:
                 print("  IMS-only (no VoLTE voice):")
                 for path, mid in partial:
                     print(f"    - {path} | {mid}")
         else:
-            if best:
-                print("  Recommended (VoLTE + UT):")
-                for path, mid in best:
-                    print(f"    * {path} | {mid}")
-            if good:
-                print("  Working (VoLTE only):")
-                for path, mid in good:
-                    print(f"    + {path} | {mid}")
+            print("  Working VoLTE MBNs (ranked by enabled capabilities):")
+            for score, path, mid, label in working:
+                print(f"    * [{label}] {path} | {mid}")
             if partial:
                 print("  Partial (IMS registered, VoLTE disabled - not recommended):")
                 for path, mid in partial:
                     print(f"    - {path} | {mid}")
 
-            top_path, top_id = (best[0] if best else good[0])
-            print(f"\nBest candidate: {top_path}")
+            _, top_path, top_id, top_label = working[0]
+            print(f"\nBest candidate: {top_path} [{top_label}]")
             print(f"To install permanently for your current SIM ({cur_mccmnc}), run:")
             print(f"  python3 install.py {cur_mccmnc} {top_id}")
     finally:
