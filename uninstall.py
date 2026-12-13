@@ -22,12 +22,17 @@ def main():
     run_adb([
         "shell",
         "mount -o rw,remount / && "
-        "rm -f /system/etc/init/qcom_volte.rc /system/addon.d/90-qcom-volte.sh && "
+        "rm -f /system/etc/init/qcom_volte.rc /system/addon.d/90-qcom-volte.sh "
+        "/system/etc/init/pixel4a_volte.rc /system/addon.d/90-pixel4a-volte.sh && "
         "sync && mount -o ro,remount /",
     ])
 
     print("[3/3] Removing /data/adb/qcom_volte and clearing CarrierConfig overrides...")
-    run_adb(["shell", "rm -rf /data/adb/qcom_volte && cmd phone cc clear-values -s 0 2>/dev/null || true"])
+    run_adb([
+        "shell",
+        "rm -rf /data/adb/qcom_volte /data/adb/pixel4a_volte && "
+        "cmd phone cc clear-values -s 0 2>/dev/null || true",
+    ])
 
     print("Uninstall complete. Reboot the device to restore default modem MBN.")
 
