@@ -22,9 +22,8 @@ Both layers must be configured:
 
 ## Prerequisites
 
-- Pixel 4a (`sunfish`) running LineageOS (`userdebug` build with **Developer options -> Rooted debugging** enabled)
+- Pixel 4a (`sunfish`) running LineageOS with **Developer options -> USB debugging** and **Rooted debugging** enabled (authorized on your PC)
 - **Python 3.8+** and **`adb`** in your `PATH` (Windows / macOS / Linux)
-- USB debugging enabled and authorized
 
 ## Usage
 
@@ -78,7 +77,7 @@ python3 build.py
 
 ## Notes & Disclaimer
 
-- Tested on Pixel 4a (`sunfish`) running LineageOS 24.0 (`userdebug`). May also work on other Qualcomm-based Pixels (3 / 3a / 4 / 4a 5G / 5 / 5a) running LineageOS, but will **not** work on Tensor-based Pixels (Pixel 6 and newer).
+- Tested on Pixel 4a (`sunfish`) running LineageOS 24.0. May also work on other Qualcomm-based Pixels (3 / 3a / 4 / 4a 5G / 5 / 5a) running LineageOS, but will **not** work on Tensor-based Pixels (Pixel 6 and newer).
 - This script writes `pixel4a_volte.rc` and `90-pixel4a-volte.sh` to `/system`. If a future block-based OTA update rejects modified `/system` files, run `python3 uninstall.py`, apply the OTA, and re-run `python3 install.py ...`.
 - Manual modem EFS edits (such as `voice_domain_pref`) are **not** required when using a compatible MBN.
 - Use at your own risk; always verify voice calls, SMS, and emergency calling behavior on your carrier.
