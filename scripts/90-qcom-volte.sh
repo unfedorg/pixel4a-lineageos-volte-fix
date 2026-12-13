@@ -2,15 +2,15 @@
 #
 # ADDOND_VERSION=2
 #
-# Preserve pixel4a_volte init rc across LineageOS OTA updates.
+# Preserve qcom_volte init rc across LineageOS OTA updates.
 #
 
 . /tmp/backuptool.functions
 
 list_files() {
 cat <<EOF
-etc/init/pixel4a_volte.rc
-addon.d/90-pixel4a-volte.sh
+etc/init/qcom_volte.rc
+addon.d/90-qcom-volte.sh
 EOF
 }
 

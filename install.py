@@ -11,7 +11,7 @@ import tempfile
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
-DEVICE_DIR = "/data/adb/pixel4a_volte"
+DEVICE_DIR = "/data/adb/qcom_volte"
 
 
 def run_adb(args, check=True):
@@ -78,12 +78,12 @@ def main():
 
     print("[4/6] Installing init service & addon.d OTA preservation...")
     adb_shell("mount -o rw,remount /")
-    run_adb(["push", str(BASE_DIR / "scripts" / "pixel4a_volte.rc"), "/system/etc/init/pixel4a_volte.rc"])
-    run_adb(["push", str(BASE_DIR / "scripts" / "90-pixel4a-volte.sh"), "/system/addon.d/90-pixel4a-volte.sh"])
+    run_adb(["push", str(BASE_DIR / "scripts" / "qcom_volte.rc"), "/system/etc/init/qcom_volte.rc"])
+    run_adb(["push", str(BASE_DIR / "scripts" / "90-qcom-volte.sh"), "/system/addon.d/90-qcom-volte.sh"])
     adb_shell(
-        "chmod 0644 /system/etc/init/pixel4a_volte.rc && "
-        "chmod 0755 /system/addon.d/90-pixel4a-volte.sh && "
-        "restorecon /system/etc/init/pixel4a_volte.rc /system/addon.d/90-pixel4a-volte.sh && "
+        "chmod 0644 /system/etc/init/qcom_volte.rc && "
+        "chmod 0755 /system/addon.d/90-qcom-volte.sh && "
+        "restorecon /system/etc/init/qcom_volte.rc /system/addon.d/90-qcom-volte.sh && "
         "sync && mount -o ro,remount /"
     )
 

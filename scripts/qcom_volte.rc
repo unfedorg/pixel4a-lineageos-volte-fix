@@ -1,4 +1,4 @@
-service pixel4a_volte /system/bin/sh /data/adb/pixel4a_volte/apply_volte.sh
+service qcom_volte /system/bin/sh /data/adb/qcom_volte/apply_volte.sh
     class late_start
     user root
     group root
@@ -7,4 +7,4 @@ service pixel4a_volte /system/bin/sh /data/adb/pixel4a_volte/apply_volte.sh
     disabled
 
 on property:sys.boot_completed=1
-    start pixel4a_volte
+    start qcom_volte

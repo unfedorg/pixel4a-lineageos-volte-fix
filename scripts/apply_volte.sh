@@ -5,10 +5,10 @@
 TARGET_MCCMNC="__TARGET_MCCMNC__"
 TARGET_MBN_ID="__TARGET_MBN_ID__"
 
-BASE_DIR="/data/adb/pixel4a_volte"
+BASE_DIR="/data/adb/qcom_volte"
 LOG="$BASE_DIR/boot.log"
 
-echo "=== pixel4a_volte start: $(date) ===" > "$LOG"
+echo "=== qcom_volte start: $(date) ===" > "$LOG"
 
 # Wait up to 45s for qcrild and target SIM MCC/MNC
 i=0
@@ -45,4 +45,4 @@ CLASSPATH="$BASE_DIR/carrieroverride.jar" \
 CLASSPATH="$BASE_DIR/mbnswitch.jar:/system_ext/priv-app/qcrilmsgtunnel/qcrilmsgtunnel.apk" \
     /system/bin/app_process "$BASE_DIR" MbnSwitch "$TARGET_MBN_ID" >> "$LOG" 2>&1
 
-echo "=== pixel4a_volte done: $(date) ===" >> "$LOG"
+echo "=== qcom_volte done: $(date) ===" >> "$LOG"

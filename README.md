@@ -18,7 +18,7 @@ Both layers must be configured:
 - Persistent `CarrierConfig` overrides (`carrier_volte_available_bool=true`, etc.)
 - Switching the modem MBN via `IQtiOemHook` (`oemhook0`) to a compatible commercial VoLTE MBN
 
-> Note: On Pixel 4a, `/vendor` is mounted tightly at 100% usage and the modem resets the active MBN back to `WildCard` on every reboot. Therefore, this tool installs a lightweight `init` oneshot service (`/system/etc/init/pixel4a_volte.rc` + `/data/adb/pixel4a_volte/`) and an `addon.d` preservation script (`/system/addon.d/90-pixel4a-volte.sh`) without modifying `/vendor` or requiring Magisk/Shizuku/Pixel IMS.
+> Note: On Pixel 4a, `/vendor` is mounted tightly at 100% usage and the modem resets the active MBN back to `WildCard` on every reboot. Therefore, this tool installs a lightweight `init` oneshot service (`/system/etc/init/qcom_volte.rc` + `/data/adb/qcom_volte/`) and an `addon.d` preservation script (`/system/addon.d/90-qcom-volte.sh`) without modifying `/vendor` or requiring Magisk/Shizuku/Pixel IMS.
 
 ## Prerequisites
 
@@ -78,6 +78,6 @@ python3 build.py
 ## Notes & Disclaimer
 
 - Tested on Pixel 4a (`sunfish`) running LineageOS 24.0. May also work on other Qualcomm-based Pixels (3 / 3a / 4 / 4a 5G / 5 / 5a) running LineageOS, but will **not** work on Tensor-based Pixels (Pixel 6 and newer).
-- This script writes `pixel4a_volte.rc` and `90-pixel4a-volte.sh` to `/system`. If a future block-based OTA update rejects modified `/system` files, run `python3 uninstall.py`, apply the OTA, and re-run `python3 install.py ...`.
+- This script writes `qcom_volte.rc` and `90-qcom-volte.sh` to `/system`. If a future block-based OTA update rejects modified `/system` files, run `python3 uninstall.py`, apply the OTA, and re-run `python3 install.py ...`.
 - Manual modem EFS edits (such as `voice_domain_pref`) are **not** required when using a compatible MBN.
 - Use at your own risk; always verify voice calls, SMS, and emergency calling behavior on your carrier.
