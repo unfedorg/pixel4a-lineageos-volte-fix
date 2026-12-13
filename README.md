@@ -2,6 +2,8 @@
 
 Enable VoLTE calls and SMS on a Pixel 4a (`sunfish`) running LineageOS when your carrier is not officially supported in Google's `CarrierSettings` or Qualcomm's modem MBN mapping (common after 3G network shutdowns).
 
+Works on **Windows, macOS, and Linux**.
+
 ## Why Pixel IMS / CarrierConfig Alone Is Not Enough
 
 On unsupported carriers, VoLTE is blocked at **two** independent layers:
@@ -21,38 +23,34 @@ Both layers must be configured:
 ## Prerequisites
 
 - Pixel 4a (`sunfish`) running LineageOS (`userdebug` build with **Developer options -> Rooted debugging** enabled)
-- `adb` installed on your PC
+- **Python 3.8+** and **`adb`** in your `PATH` (Windows / macOS / Linux)
 - USB debugging enabled and authorized
 
 ## Usage
 
-Make the scripts executable first:
-
-```bash
-chmod +x install.sh uninstall.sh find_mbn.sh build.sh
-```
-
 ### Step 1: Find a Compatible MBN for Your Carrier
 
-Connect your phone via USB and run `find_mbn.sh` to test all MBNs on the device (~84 MBNs, takes about 10 minutes; mobile connectivity will briefly cycle during testing):
+Connect your phone via USB and run `find_mbn.py` to test all MBNs on the device (~84 MBNs, takes about 10 minutes; mobile connectivity will briefly cycle during testing):
 
 ```bash
-./find_mbn.sh
+python3 find_mbn.py
 ```
 
-`find_mbn.sh` tests each candidate, ranks them into:
+*(On Windows, use `python find_mbn.py` if `python3` is aliased to `python`.)*
+
+`find_mbn.py` tests each MBN, ranks them into:
 - **Recommended (`BEST`)**: `isVolteEnabled=true` and `isUtEnabled=true` (VoLTE + supplementary services)
 - **Working (`GOOD`)**: `isVolteEnabled=true` (VoLTE voice enabled)
 - **Partial (`PARTIAL`)**: IMS registered, but `isVolteEnabled=false` (not recommended)
 
-At the end, it detects your current SIM's MCC/MNC and prints the exact `./install.sh` command for the best candidate.
+At the end, it detects your current SIM's MCC/MNC and prints the exact `install.py` command for the best candidate.
 
 ### Step 2: Install the Boot-Time Auto-Switch
 
-Run the `./install.sh` command suggested by `find_mbn.sh`:
+Run the `install.py` command suggested by `find_mbn.py`:
 
 ```bash
-./install.sh <MCCMNC> <MBN_SHA1_ID>
+python3 install.py <MCCMNC> <MBN_SHA1_ID>
 ```
 
 If multiple MBNs work for your carrier, test voice calls, SMS, and supplementary services (e.g. call waiting/forwarding) on each candidate and install the one that works most reliably.
@@ -61,14 +59,14 @@ If multiple MBNs work for your carrier, test voice calls, SMS, and supplementary
 
 - **SmarTone / Birdie HK (`45406`)**:
   ```bash
-  ./install.sh 45406 edf02de85afecaddae5fe32c720ed04e29907545
+  python3 install.py 45406 edf02de85afecaddae5fe32c720ed04e29907545
   ```
   (`mcfg_sw/generic/SEA/ChunghwaTel/Commercial/TW/mcfg_sw.mbn` — verified working for VoLTE voice calls, SMS, and UT on LineageOS 24.0, persisting across reboots)
 
 ## Uninstall
 
 ```bash
-./uninstall.sh
+python3 uninstall.py
 ```
 
 Then reboot the device to return to the stock `WildCard` modem configuration.
@@ -78,12 +76,12 @@ Then reboot the device to return to the stock `WildCard` modem configuration.
 Prebuilt DEX JARs are included in `prebuilt/`. To rebuild them from `src/` (requires JDK 17+ and Android SDK):
 
 ```bash
-./build.sh
+python3 build.py
 ```
 
 ## Notes & Disclaimer
 
 - Tested on Pixel 4a (`sunfish`) running LineageOS 24.0 (`userdebug`). May also work on other Qualcomm-based Pixels (3 / 3a / 4 / 4a 5G / 5 / 5a) running LineageOS, but will **not** work on Tensor-based Pixels (Pixel 6 and newer).
-- This script writes `pixel4a_volte.rc` and `90-pixel4a-volte.sh` to `/system`. If a future block-based OTA update rejects modified `/system` files, run `./uninstall.sh`, apply the OTA, and re-run `./install.sh`.
+- This script writes `pixel4a_volte.rc` and `90-pixel4a-volte.sh` to `/system`. If a future block-based OTA update rejects modified `/system` files, run `python3 uninstall.py`, apply the OTA, and re-run `python3 install.py ...`.
 - Manual modem EFS edits (such as `voice_domain_pref`) are **not** required when using a compatible MBN.
 - Use at your own risk; always verify voice calls, SMS, and emergency calling behavior on your carrier.
