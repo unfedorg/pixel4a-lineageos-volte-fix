@@ -2,11 +2,26 @@
 set -euo pipefail
 
 # Install boot-time VoLTE fix on Pixel 4a (sunfish) running LineageOS.
-# Usage: ./install.sh [MCCMNC] [MBN_SHA1_ID]
-# Defaults to SmarTone HK (45406) with ChunghwaTel TW MBN (edf02de85afecaddae5fe32c720ed04e29907545).
+# Usage: ./install.sh <MCCMNC> <MBN_SHA1_ID>
+#
+# Find your MCCMNC:
+#   adb shell getprop gsm.sim.operator.numeric
+# Find a compatible MBN_SHA1_ID:
+#   ./find_mbn.sh "SEA|APAC"   (or "Commercial|VoLTE")
 
-TARGET_MCCMNC="${1:-45406}"
-TARGET_MBN_ID="${2:-edf02de85afecaddae5fe32c720ed04e29907545}"
+if [ $# -lt 2 ] || [ -z "${1:-}" ] || [ -z "${2:-}" ]; then
+    echo "Usage: $0 <MCCMNC> <MBN_SHA1_ID>"
+    echo ""
+    echo "Step 1: Find a compatible MBN for your carrier:"
+    echo "  ./find_mbn.sh \"Commercial|VoLTE\""
+    echo ""
+    echo "Step 2: Install using your SIM MCC/MNC and the MBN SHA-1 ID printed by find_mbn.sh:"
+    echo "  $0 45406 edf02de85afecaddae5fe32c720ed04e29907545"
+    exit 1
+fi
+
+TARGET_MCCMNC="$1"
+TARGET_MBN_ID="$2"
 
 DIR="$(cd "$(dirname "$0")" && pwd)"
 BASE_DIR="/data/adb/pixel4a_volte"
